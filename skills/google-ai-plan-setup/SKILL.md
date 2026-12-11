@@ -22,9 +22,10 @@ metadata:
 > **Core idea**: Subscribers who only use one surface (such as Antigravity CLI or the Gemini web app) routinely leave substantial separate-quota compute, API credits, and ecosystem subscriptions unused — or accidentally trigger unexpected charges when enabling API billing. This skill turns an opaque bundle into a verified, safe, cost-capped setup.
 >
 > **Progressive disclosure — read references only when needed**:
+> - `references/environment-setup.md` — prerequisites, runtime dependencies (`None` vs. Node.js 18+ / Playwright MCP / Chrome DevTools MCP), persistent login profile setup across macOS/Linux/Windows, and automatic fallback rules.
 > - `references/benefit-catalog.md` — full tier matrix (Ultra 20x / Ultra 5x / Pro), shared vs. separate quota boundaries, credit expiry rules, retired/migrated legacy tools, and regional caveats (US / JP / KR / Global).
 > - `references/billing-safeguards.md` — detailed runbook for claiming Google Developer Program monthly credits, avoiding the wrong-billing-account trap, setting Monthly Spend Cap below the free credit, handling Prepay vs. Postpaid accounts, and managing payment-iframe / CAPTCHA handoffs.
-> - `references/report-template.md` — standardized output template with localized section labels for English, Japanese, and Korean.
+> - `references/report-template.md` — live Master Benefit Checklist (`[x]` / `[ ]` / `[!]` / `[-]`) and final report template with localized EN / JA / KO headings.
 
 ---
 
@@ -36,17 +37,20 @@ metadata:
 
 ---
 
-## Operating Modes & Scope
+## Operating Modes, Prerequisites & Scope
 
-Map explicit arguments directly to a mode (`guide` → Guide / Summary, `audit` → Browser Audit, `claim` → Interactive Claim & Safeguard), or infer the mode from the user's intent:
+Map explicit arguments directly to a mode (`guide` → Guided Checklist, `audit` → Browser Audit, `claim` → Interactive Claim & Safeguard), or infer the mode from the user's intent and available tools:
 
-| Mode | When to use | Tools needed |
+| Mode | When to use | Prerequisites & Dependencies |
 |---|---|---|
-| **Guide / Summary** (`guide`) | User asks what benefits exist, what has separate quotas, or wants a Markdown guide / checklist | Web verification (optional) + file write (if requested) |
-| **Browser Audit** (`audit`) | User wants read-only inspection of their logged-in Google portals to see what is active vs. unclaimed | Any browser tool attached to the user's logged-in session (dedicated tab) |
-| **Interactive Claim & Safeguard** (`claim`) | User explicitly asks to claim eligible benefits and configure billing safeguards in their browser | Logged-in browser tool + explicit human confirmation gates (below) |
+| **Guided Checklist** (`guide` — universal default) | User wants a benefit breakdown, Markdown guide, or step-by-step interactive checklist with no browser control | **Zero dependencies** — works in any LLM chat, CLI, or IDE (no MCP, Node.js, or Python needed) |
+| **Browser Audit** (`audit`) | User wants read-only inspection of their logged-in Google portals to check what is active vs. unclaimed | One browser tool (**Playwright MCP** `@playwright/mcp`, **Chrome DevTools MCP** `chrome-devtools-mcp`, or IDE built-in browser) + Chrome/Chromium + **Node.js 18+** (for `npx` MCPs) + logged-in personal Google session |
+| **Interactive Claim & Safeguard** (`claim`) | User explicitly asks to claim eligible benefits and configure zero-overage billing safeguards in their browser | Same browser prerequisites as `audit` + explicit human confirmation gates (below) |
 
-If no browser automation tool is available — or the user prefers manual steps — run the same 6 phases in **Guided Walkthrough Mode** using direct portal URLs, exact click paths, and verification checks.
+**Environment detection & graceful fallback**:
+1. Check whether a browser automation tool is available in the current session.
+2. If the user asks for `audit` or `claim` **without** a browser tool configured, do not fail: offer either (a) immediate fallback to **Guided Checklist Mode** with direct portal URLs, or (b) quick setup instructions from `references/environment-setup.md` (notably: Playwright MCP launches an empty logged-out profile by default and requires `--user-data-dir` or attaching Chrome DevTools MCP to a local `127.0.0.1:9222` debug instance so the user can sign in once manually).
+3. Account & hardware prerequisites: personal `@gmail.com` subscription (Google Workspace business accounts cannot claim consumer Developer Program credits), saved payment method for Prepay accounts, Google Family Group Manager role for sharing, and mobile apps + supported devices for Home/Health perks.
 
 **Out of scope (do NOT fire this skill for)**: general Gemini API coding/SDK usage, prompt engineering, Google Workspace enterprise admin billing, or debugging Antigravity CLI code behavior unrelated to subscription quotas/perks.
 
@@ -72,15 +76,16 @@ These rules protect the user's money, credentials, and privacy. Follow them with
 
 Include and track these checks before running the workflow:
 
-- [ ] 1. Target language (EN / JA / KO / other) and operating mode (`guide` / `audit` / `claim`) confirmed
+- [ ] 1. Target language (EN / JA / KO / other), available browser capability, and operating mode (`guide` / `audit` / `claim`) confirmed
 - [ ] 2. Active personal Google account verified (not a work Google Workspace profile) and plan tier scheduled for confirmation (`one.google.com/manage-membership`)
-- [ ] 3. Safety boundaries acknowledged (payment confirmation gate, no credential collection, CAPTCHA handoff, dedicated tab only)
+- [ ] 3. Live **Master Benefit Checklist** (`references/report-template.md`) initialized to track `[x]` Active / `[ ]` Unused / `[!]` Action Needed / `[-]` Not Eligible across all perks
+- [ ] 4. Safety boundaries acknowledged (payment confirmation gate, no credential collection, CAPTCHA handoff, dedicated tab only)
 
 ### Post-Flight Checklist
 
 Verify before concluding:
 
-- [ ] 1. Every benefit classified into **Active**, **Configured**, **Needs User Action** (payment / CAPTCHA / mobile app), or **Not Eligible / Regional Caveat**
+- [ ] 1. Master Benefit Checklist updated end-to-end — every perk explicitly marked `[x]` Active, `[ ]` Unused, `[!]` Action Needed, or `[-]` Not Eligible
 - [ ] 2. Shared vs. separate quotas clearly distinguished (especially for Antigravity CLI users)
 - [ ] 3. If API billing was configured: verified **Monthly Spend Cap < monthly free credit** (re-checked after saving so it is not `0`), **Auto-Reload = OFF** (or Postpaid budget alerts noted), **Paid Tier (Tier 1)** active without warnings, and Gemini-API-only scope of Spend Cap explained
 - [ ] 4. Duplicate-billing check completed or flagged across web, App Store, Google Play, and carrier billing
@@ -90,13 +95,16 @@ Verify before concluding:
 
 ## The 6-Phase Workflow
 
-### Phase 1 — Plan Tier & Google One Benefits Discovery
+### Phase 1 — Initialize Master Checklist, Plan Tier & Google One Discovery
 
-Inspect what the user is actually paying for before recommending actions.
+Start by establishing what the user already uses vs. has not touched yet, so effort focuses on high-value gaps.
 
-1. Open `https://one.google.com/manage-membership` (confirming the subscribing personal account) to verify the active plan tier (e.g., Google AI Ultra 20x / 30 TB, Ultra 5x / 20 TB, or Google AI Pro) and billing cycle.
-2. Open `https://one.google.com/benefits` to inspect every entitlement currently offered in the user's region.
-3. Classify each benefit into four buckets (see `references/benefit-catalog.md`):
+1. **Initialize the Master Benefit Checklist** from `references/report-template.md` (localized to EN / JA / KO) using the four markers: `[x]` Active/Using, `[ ]` Unused/Dormant, `[!]` Action Needed, `[-]` Not Eligible/Skip.
+   - In **Guided Mode** (no browser tool): briefly confirm with the user which perks they already use (`[x]`) and which they have never opened (`[ ]`), then prioritize `[ ]` and `[!]` items.
+   - In **Browser Audit / Claim Mode**: update each checklist item live as you inspect each portal across Phases 1–4.
+2. Open `https://one.google.com/manage-membership` (confirming the subscribing personal account) to verify the active plan tier (e.g., Google AI Ultra 20x / 30 TB, Ultra 5x / 20 TB, or Google AI Pro) and billing cycle.
+3. Open `https://one.google.com/benefits` to inspect every entitlement currently offered in the user's region.
+4. Classify each benefit into four buckets (see `references/benefit-catalog.md`):
    - **Auto-applied on web**: Gemini app, Gemini Notebook, Google Flow, Colab, Workspace Gemini, Google Meet extended calls, Google Calendar appointment schedules, YouTube Premium Family (where eligible).
    - **Requires web claim or billing setup**: Google Developer Program monthly Cloud/API credits, Google AI Studio billing activation & spend cap, Google Skills monthly credits.
    - **Requires mobile app or hardware**: Google Home Premium (activate inside the Google Home mobile app; 24/7 continuous history requires supported wired cameras), Google Health Premium (requires the Google Health mobile app paired with a supported Pixel Watch or Fitbit device).

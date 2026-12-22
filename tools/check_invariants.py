@@ -122,6 +122,8 @@ MUST_REJECT = (
     "claude-3-5-sonnet-latest", "claude-3-5-sonnet-20241022", "claude-3-opus-20240229",
     "claude-3-7-sonnet-20250219", "claude-3.5-sonnet", "claude-2.1", "claude-instant-1.2",
     "claude-haiku-3-5", "claude-sonnet-3-7",
+    "claude-sonnet-4-5", "claude-sonnet-4-5-20250929", "claude-opus-4-1-20250805",
+    "claude-opus-4-20250514", "claude-sonnet-4-20250514",
     "gpt-4", "gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4-turbo", "gpt-3.5-turbo",
     "text-davinci-003", "o1", "o1-mini", "o3-mini",
     "gemini-1.5-pro", "gemini-2.5-pro", "gemini-2.0-flash", "gemini-pro",

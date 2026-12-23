@@ -34,6 +34,7 @@ Irrelevant paths exit 0 immediately.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -380,6 +381,34 @@ def check_python_compiles(paths: list[Path] | None = None) -> list[str]:
     return failures
 
 
+# "**Snapshot date**: 2026-12-18" in a reference file: prices and schedules copied from a vendor.
+SNAPSHOT_DATE = re.compile(r"\*\*Snapshot date\*\*:\s*(\S+)")
+SNAPSHOT_MAX_AGE_DAYS = 120
+
+
+def stale_snapshots(today: datetime.date, paths: list[Path] | None = None) -> list[str]:
+    """Vendor data that is due for another look. These are warnings, never failures: nothing in
+    the repository broke, so an unrelated change must not be blocked by the calendar."""
+    warnings = []
+    for path in paths if paths is not None else walk_text_files():
+        if path.suffix != ".md" or not rel(path).startswith("skills/"):
+            continue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = SNAPSHOT_DATE.search(line)
+            if not match:
+                continue
+            try:
+                age = (today - datetime.date.fromisoformat(match.group(1).rstrip("."))).days
+            except ValueError:
+                warnings.append(f"{rel(path)}:{lineno} has a snapshot date that is not YYYY-MM-DD, "
+                                f"so its age cannot be checked")
+                continue
+            if age > SNAPSHOT_MAX_AGE_DAYS:
+                warnings.append(f"{rel(path)}:{lineno} was checked against the vendor's pages "
+                                f"{age} days ago. Check the figures again, then update the date")
+    return warnings
+
+
 # =============================================================================
 # Entry point
 # =============================================================================
@@ -465,6 +494,11 @@ def main() -> int:
             for name in wanted:
                 if name in runners:
                     failures.extend(runners[name]())
+
+    if not args.hook:
+        for warning in stale_snapshots(datetime.date.today()):
+            # On GitHub Actions this form shows up as an annotation on the run.
+            print(f"::warning::{warning}" if os.getenv("GITHUB_ACTIONS") else f"WARNING: {warning}")
 
     if not failures:
         if not args.hook:

@@ -41,6 +41,10 @@ hook runs the relevant subset automatically after each edit; set
    machine-specific home/user paths. `tools/check_invariants.py` enforces this via the
    `portability` check.
 
+Vendor prices and schedules carry a `**Snapshot date**: YYYY-MM-DD` line. The same script warns,
+without failing, once that date is more than 120 days old: check the figures on the vendor's
+pages, then update the date.
+
 ## Layout
 
 | Path | What it is |

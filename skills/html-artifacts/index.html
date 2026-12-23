@@ -873,8 +873,8 @@ dl.kv dd { color: var(--text-secondary); }
           <span class="chip">tooltip</span><span class="chip">count-up</span><span class="chip">scroll-reveal</span>
         </div>
         <div class="cluster">
-          <a class="btn btn-sm" href="examples/example-interactive-graph.html">⚡ Open the Interactive graph →</a>
-          <a class="btn btn-sm" href="examples/example-interactive-dashboard.html">⚡ Open the Interactive dashboard →</a>
+          <a class="btn btn-sm" href="../../demos/html-artifacts/example-interactive-graph.html">⚡ Open the Interactive graph →</a>
+          <a class="btn btn-sm" href="../../demos/html-artifacts/example-interactive-dashboard.html">⚡ Open the Interactive dashboard →</a>
         </div>
       </div>
     </div>
@@ -986,7 +986,7 @@ dl.kv dd { color: var(--text-secondary); }
             <p class="small">Completed templates that bind the layers together (report, spec, dashboard, editor, diagram, code-review).</p>
           </div>
         </div>
-        <code class="mod-vars">examples/*.html</code>
+        <code class="mod-vars">examples/specs/*.spec.json</code>
       </article>
     </div>
   </section>
@@ -1132,7 +1132,7 @@ dl.kv dd { color: var(--text-secondary); }
   <section aria-labelledby="s-examples" class="stack">
     <div class="section-head">
       <h2 id="s-examples"><span class="num">05</span> Examples gallery <span class="muted small">Examples Gallery</span></h2>
-      <p class="lede">The finished form of each shape. Clicking a card opens a single file under <code>examples/</code> (all work offline).</p>
+      <p class="lede">The finished form of each shape. Clicking a card opens a single file under <code>demos/html-artifacts/</code> in a checkout of the repository (all work offline). An installed skill has only the specs: build one with <code>node tools/build.mjs examples/specs/&lt;name&gt;.spec.json &lt;out.html&gt;</code>.</p>
     </div>
     <div class="grid grid-auto">
 
@@ -1140,56 +1140,56 @@ dl.kv dd { color: var(--text-secondary); }
         <div class="cluster" style="justify-content:space-between;"><h3>Report</h3><span class="badge badge-accent">report</span></div>
         <p class="small">A results report bundling a KPI grid, charts, and a timeline. For an overview of the data.</p>
         <dl class="kv"><dt>shape</dt><dd>report</dd><dt>theme</dt><dd>birchline</dd><dt>uses</dt><dd>callout-box · kpi-grid · chart-line · collapsible · timeline</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-report.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-report.html">Open →</a></div>
       </article>
 
       <article class="card-outlined gallery-card">
         <div class="cluster" style="justify-content:space-between;"><h3>Spec</h3><span class="badge badge-accent">spec</span></div>
         <p class="small">A technical spec built from a comparison grid, a data-flow diagram, and tabs. For recording decisions.</p>
         <dl class="kv"><dt>shape</dt><dd>spec</dd><dt>theme</dt><dd>interactive-warm</dd><dt>uses</dt><dd>comparison-grid · flow-diagram · tabs</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-spec.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-spec.html">Open →</a></div>
       </article>
 
       <article class="card-outlined gallery-card">
         <div class="cluster" style="justify-content:space-between;"><h3>Dashboard</h3><span class="badge badge-accent">dashboard</span></div>
         <p class="small">A metrics dashboard laying out KPIs, various charts, and a sortable table.</p>
         <dl class="kv"><dt>shape</dt><dd>dashboard</dd><dt>theme</dt><dd>dark-focus</dd><dt>uses</dt><dd>kpi-grid · chart-bar · chart-donut · data-table</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-dashboard.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-dashboard.html">Open →</a></div>
       </article>
 
       <article class="card-outlined gallery-card">
         <div class="cluster" style="justify-content:space-between;"><h3>Editor</h3><span class="badge badge-accent">editor</span></div>
         <p class="small">An editing UI with a kanban that drags across columns and sliders that adjust CSS variables instantly. For throwaway UIs.</p>
         <dl class="kv"><dt>shape</dt><dd>editor</dd><dt>theme</dt><dd>interactive-warm</dd><dt>uses</dt><dd>kanban-board · slider-control</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-editor.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-editor.html">Open →</a></div>
       </article>
 
       <article class="card-outlined gallery-card">
         <div class="cluster" style="justify-content:space-between;"><h3>Diagram</h3><span class="badge badge-accent">diagram</span></div>
         <p class="small">Renders an ER diagram, architecture diagram, and mindmap in SVG. All dependency-free.</p>
         <dl class="kv"><dt>shape</dt><dd>diagram</dd><dt>theme</dt><dd>dark-focus</dd><dt>uses</dt><dd>erd · arch-diagram · mindmap</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-diagram.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-diagram.html">Open →</a></div>
       </article>
 
       <article class="card-outlined gallery-card">
         <div class="cluster" style="justify-content:space-between;"><h3>Code review</h3><span class="badge badge-accent">code-review</span></div>
         <p class="small">Organizes a review with diff hunks + severity + annotations. Also great for PR write-ups.</p>
         <dl class="kv"><dt>shape</dt><dd>code-review</dd><dt>theme</dt><dd>dark-focus</dd><dt>uses</dt><dd>diff-block · callout-box</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-code-review.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-code-review.html">Open →</a></div>
       </article>
 
       <article class="card-outlined gallery-card" style="border-color: var(--accent);">
         <div class="cluster" style="justify-content:space-between;"><h3>⚡ Interactive graph</h3><span class="badge badge-accent">interactive</span></div>
         <p class="small">Drag nodes (lines follow), zoom with the wheel, pan by dragging, and group / cross-filter by clicking the legend. A service architecture diagram for e-commerce.</p>
         <dl class="kv"><dt>shape</dt><dd>diagram</dd><dt>theme</dt><dd>dark-focus</dd><dt>uses</dt><dd>node-graph (drag · zoom/pan · cross-filter)</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-interactive-graph.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-interactive-graph.html">Open →</a></div>
       </article>
 
       <article class="card-outlined gallery-card" style="border-color: var(--accent);">
         <div class="cluster" style="justify-content:space-between;"><h3>⚡ Interactive dashboard</h3><span class="badge badge-accent">interactive</span></div>
         <p class="small">KPI count-up, chart hover tooltips, legend cross-filter, paginated + row-selectable table, and scroll reveal.</p>
         <dl class="kv"><dt>shape</dt><dd>dashboard</dd><dt>theme</dt><dd>dark-focus</dd><dt>uses</dt><dd>kpi-grid · chart-bar/donut · data-table</dd></dl>
-        <div class="meta"><a class="btn btn-sm" href="examples/example-interactive-dashboard.html">Open →</a></div>
+        <div class="meta"><a class="btn btn-sm" href="../../demos/html-artifacts/example-interactive-dashboard.html">Open →</a></div>
       </article>
 
     </div>

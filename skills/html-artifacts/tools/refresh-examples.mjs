@@ -7,12 +7,19 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// The built demos live outside the skill so that installing it does not download them.
+const demos = path.resolve(root, '../../demos/html-artifacts');
 const check = process.argv.includes('--check');
 if (process.argv.slice(2).some((x) => x !== '--check')) {
   console.error('usage: node tools/refresh-examples.mjs [--check]');
   process.exit(2);
 }
+if (!fs.existsSync(demos)) {
+  console.error(`demos not found: ${demos}\nRun this from a checkout of the repository. In an installed skill, build one demo with:\n  node tools/build.mjs examples/specs/<name>.spec.json <out.html>`);
+  process.exit(2);
+}
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const demo = (name) => path.relative(root, path.join(demos, name));
 const core = ['reset', 'tokens', 'themes', 'elements'].map((id) => read(`templates/core/${id}.css`).trim()).join('\n\n');
 const js = read('templates/core/interactions.js').trim();
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'html-artifacts-refresh-'));
@@ -32,9 +39,9 @@ try {
     const name = path.basename(spec, '.spec.json') + '.html';
     const output = path.join(scratch, name);
     execFileSync(process.execPath, [path.join(root, 'tools/build.mjs'), path.join(root, spec), output], { stdio: 'pipe' });
-    sync(`examples/${name}`, fs.readFileSync(output, 'utf8'));
+    sync(demo(name), fs.readFileSync(output, 'utf8'));
   }
-  for (const file of ['index.html', ...[3, 4, 5, 6].map((v) => `examples/example-v${v}-gallery.html`)]) {
+  for (const file of ['index.html', ...[3, 4, 5, 6].map((v) => demo(`example-v${v}-gallery.html`))]) {
     let html = read(file), styles = 0, scripts = 0;
     html = html.replace(/<style>([\s\S]*?)<\/style>/, (_, css) => {
       styles++;

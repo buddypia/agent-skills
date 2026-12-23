@@ -49,6 +49,7 @@ hook runs the relevant subset automatically after each edit; set
 | `skills/<skill>/README.md` | Human-facing docs (setup, env vars, troubleshooting) |
 | `skills/multi-llm-*/scripts/` | Python entry point (`main.py`) + `workflow/` package |
 | `skills/multi-llm-*/scripts/.venv/` | Per-skill venv created by `run.sh`. Never read or edit |
+| `demos/html-artifacts/` | Built demo pages of the `html-artifacts` skill (`node skills/html-artifacts/tools/refresh-examples.mjs`). Kept outside the skill so installs stay small |
 | `tools/` | Repo maintenance tooling. Not published with any skill |
 
 ## The multi-llm-* skills

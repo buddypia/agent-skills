@@ -303,7 +303,7 @@ documents (themes = 03 / modules = 04 / behaviors = 05); other documents only re
 - `reference/08-project-scan.md` - Evidence-first scan protocol for copying or redesigning the current project UI
 - `reference/09-framework-scan-playbooks.md` - Framework detection and route/component/token scan playbooks, including Next.js App Router
 - `reference/10-composition-standards.md` - Document blueprints (genre → template table, `templates/blueprints/`), composition rules (C1–C8), typography rules (T1–T7: the 7 `--type-*` roles, fine-tuning protocol), spacing/color rules, verification gate
-- `examples/` - Self-contained samples per shape (report / spec / dashboard / editor / diagram / code-review / app-flow / decision)
+- `examples/specs/` - Working build specs per shape (build one with `tools/build.mjs` to see it: report / spec / dashboard / editor / diagram / code-review / app-flow / decision)
 
 ## Index (module discovery - search, don't read everything)
 

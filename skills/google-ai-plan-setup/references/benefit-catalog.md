@@ -1,6 +1,6 @@
 # Google AI Plan Benefit Catalog & Quota Reference
 
-> **Snapshot date**: December 2026. Pricing, credit allocations, model availability, and regional eligibility change over time. Always verify live figures on `https://one.google.com/manage-membership`, `https://one.google.com/benefits`, and each service portal.
+> **Snapshot date**: 2026-12-11. Pricing, credit allocations, model availability, and regional eligibility change over time. If today is more than 120 days past that date, or past a date in §5, treat the figures below as unconfirmed and tell the user so. Always verify live figures on `https://one.google.com/manage-membership`, `https://one.google.com/benefits`, and each service portal.
 
 ## Table of Contents
 
@@ -30,6 +30,8 @@
 | Google Health Premium | Included (with paired device) | Included (with paired device) | Included (with paired device) |
 | Google Workspace AI & extras | Gmail, Docs, Sheets, Slides, Drive, Vids, Meet extended calls, Calendar appointment schedules | Same + higher limits | Same + highest limits |
 | Experimental early access | Standard | Priority (e.g., Project Genie) | Priority (e.g., Project Genie) |
+
+*Official pages for this table: plans and storage `https://one.google.com/benefits` · API credit `https://me.developers.google.com/benefits` · Colab `https://colab.research.google.com/signup` · Flow `https://flow.google.com/` · Notebook `https://notebook.google.com/`.*
 
 *Note: Google AI Plus (entry paid tier) does not include the monthly Google Developer Program API credit grant.*
 

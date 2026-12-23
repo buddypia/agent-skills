@@ -41,14 +41,19 @@ hook runs the relevant subset automatically after each edit; set
    machine-specific home/user paths. `tools/check_invariants.py` enforces this via the
    `portability` check.
 
+Vendor prices and schedules carry a `**Snapshot date**: YYYY-MM-DD` line. The same script warns,
+without failing, once that date is more than 120 days old: check the figures on the vendor's
+pages, then update the date.
+
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `skills/<skill>/SKILL.md` | Agent-facing trigger + procedure. Keep it lean; detail goes in `references/` |
+| `skills/<skill>/SKILL.md` | Agent-facing trigger + procedure. Keep it lean; detail goes in `references/`. `tools/check_invariants.py` refuses more than 16 KB |
 | `skills/<skill>/README.md` | Human-facing docs (setup, env vars, troubleshooting) |
 | `skills/multi-llm-*/scripts/` | Python entry point (`main.py`) + `workflow/` package |
 | `skills/multi-llm-*/scripts/.venv/` | Per-skill venv created by `run.sh`. Never read or edit |
+| `demos/html-artifacts/` | Built demo pages of the `html-artifacts` skill (`node skills/html-artifacts/tools/refresh-examples.mjs`). Kept outside the skill so installs stay small |
 | `tools/` | Repo maintenance tooling. Not published with any skill |
 
 ## The multi-llm-* skills

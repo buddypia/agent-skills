@@ -34,6 +34,7 @@ Irrelevant paths exit 0 immediately.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -54,6 +55,9 @@ MULTI_LLM_SKILLS = (
 # Modules that must be byte-identical across all three skills. providers.py is deliberately
 # NOT here: debate's mock payload carries an extra context_digest field its schema requires.
 SHARED_MODULES = ("models.py", "context_relay.py")
+
+# Everything in SKILL.md is read on every run of the skill; references are read when needed.
+SKILL_MD_MAX_BYTES = 16 * 1024
 
 # Directories never worth walking.
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".tmp", ".worktrees",
@@ -122,6 +126,8 @@ MUST_REJECT = (
     "claude-3-5-sonnet-latest", "claude-3-5-sonnet-20241022", "claude-3-opus-20240229",
     "claude-3-7-sonnet-20250219", "claude-3.5-sonnet", "claude-2.1", "claude-instant-1.2",
     "claude-haiku-3-5", "claude-sonnet-3-7",
+    "claude-sonnet-4-5", "claude-sonnet-4-5-20250929", "claude-opus-4-1-20250805",
+    "claude-opus-4-20250514", "claude-sonnet-4-20250514",
     "gpt-4", "gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4-turbo", "gpt-3.5-turbo",
     "text-davinci-003", "o1", "o1-mini", "o3-mini",
     "gemini-1.5-pro", "gemini-2.5-pro", "gemini-2.0-flash", "gemini-pro",
@@ -364,6 +370,21 @@ def check_no_machine_specific_refs(paths: list[Path] | None = None) -> list[str]
     return failures
 
 
+def check_skill_md_size(paths: list[Path] | None = None) -> list[str]:
+    """SKILL.md enters the agent's context whole, every time the skill runs."""
+    if paths is None:
+        paths = sorted((REPO / "skills").glob("*/SKILL.md"))
+    failures = []
+    for path in [p for p in paths if p.name == "SKILL.md" and p.is_file()]:
+        size = path.stat().st_size
+        if size > SKILL_MD_MAX_BYTES:
+            failures.append(
+                f"{rel(path)} is {size:,} bytes, over the {SKILL_MD_MAX_BYTES:,} limit. Move detail "
+                f"into its references folder and say in SKILL.md when to read it."
+            )
+    return failures
+
+
 def check_python_compiles(paths: list[Path] | None = None) -> list[str]:
     """Syntax-check every skill module. In memory — py_compile writing .pyc files made this
     the slowest check by far, and no caller wants the bytecode."""
@@ -380,6 +401,34 @@ def check_python_compiles(paths: list[Path] | None = None) -> list[str]:
     return failures
 
 
+# "**Snapshot date**: 2026-12-18" in a reference file: prices and schedules copied from a vendor.
+SNAPSHOT_DATE = re.compile(r"\*\*Snapshot date\*\*:\s*(\S+)")
+SNAPSHOT_MAX_AGE_DAYS = 120
+
+
+def stale_snapshots(today: datetime.date, paths: list[Path] | None = None) -> list[str]:
+    """Vendor data that is due for another look. These are warnings, never failures: nothing in
+    the repository broke, so an unrelated change must not be blocked by the calendar."""
+    warnings = []
+    for path in paths if paths is not None else walk_text_files():
+        if path.suffix != ".md" or not rel(path).startswith("skills/"):
+            continue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = SNAPSHOT_DATE.search(line)
+            if not match:
+                continue
+            try:
+                age = (today - datetime.date.fromisoformat(match.group(1).rstrip("."))).days
+            except ValueError:
+                warnings.append(f"{rel(path)}:{lineno} has a snapshot date that is not YYYY-MM-DD, "
+                                f"so its age cannot be checked")
+                continue
+            if age > SNAPSHOT_MAX_AGE_DAYS:
+                warnings.append(f"{rel(path)}:{lineno} was checked against the vendor's pages "
+                                f"{age} days ago. Check the figures again, then update the date")
+    return warnings
+
+
 # =============================================================================
 # Entry point
 # =============================================================================
@@ -387,7 +436,7 @@ def check_python_compiles(paths: list[Path] | None = None) -> list[str]:
 # Which checks an edited path can break. Used by --hook to stay cheap.
 def relevant_checks(changed: str | None) -> list[str]:
     if changed is None:
-        return ["shared", "legacy", "templates", "fixtures", "portability", "compile"]
+        return ["shared", "legacy", "templates", "fixtures", "portability", "size", "compile"]
     changed = changed.replace("\\", "/")
     if not changed.startswith("skills/") and "/skills/" not in changed:
         if changed.endswith(("README.md", "README.ja.md", "README.ko.md", "README.zh.md")):
@@ -400,6 +449,8 @@ def relevant_checks(changed: str | None) -> list[str]:
         names += ["compile", "legacy", "portability"]
         if changed.endswith("/models.py"):
             names.append("fixtures")
+    if changed.endswith("/SKILL.md"):
+        names.append("size")
     if changed.endswith((".md", ".example", ".yaml", ".yml", ".json", ".txt")):
         names += ["legacy", "templates", "portability"]
     elif changed.endswith((".mjs", ".js", ".css", ".html", ".sh", ".ps1", ".cmd", ".toml")):
@@ -461,10 +512,16 @@ def main() -> int:
                 "templates": lambda: check_templates_match_defaults(policy, scope),
                 "fixtures": lambda: check_policy_fixtures(policy),
                 "portability": lambda: check_no_machine_specific_refs(scope),
+                "size": lambda: check_skill_md_size(scope),
             }
             for name in wanted:
                 if name in runners:
                     failures.extend(runners[name]())
+
+    if not args.hook:
+        for warning in stale_snapshots(datetime.date.today()):
+            # On GitHub Actions this form shows up as an annotation on the run.
+            print(f"::warning::{warning}" if os.getenv("GITHUB_ACTIONS") else f"WARNING: {warning}")
 
     if not failures:
         if not args.hook:

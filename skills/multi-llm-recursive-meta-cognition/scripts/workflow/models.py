@@ -90,6 +90,13 @@ _RETIRED_MODELS: dict[str, str] = {
     "claude-3-opus-20240229": "retired snapshot",
     "claude-3-sonnet-20240229": "retired snapshot",
     "claude-3-haiku-20240307": "retired snapshot",
+    # https://platform.claude.com/docs/en/about-claude/model-deprecations
+    "claude-sonnet-4-5": "retired 2026-11-30",
+    "claude-sonnet-4-5-20250929": "retired 2026-11-30",
+    "claude-opus-4-1": "retired 2026-08-05",
+    "claude-opus-4-1-20250805": "retired 2026-08-05",
+    "claude-opus-4-20250514": "retired 2026-06-15",
+    "claude-sonnet-4-20250514": "retired 2026-06-15",
     "claude-2.0": "retired",
     "claude-2.1": "retired",
     "claude-instant-1.2": "retired",

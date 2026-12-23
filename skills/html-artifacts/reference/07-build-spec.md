@@ -16,7 +16,7 @@ build with a "did you mean …" hint instead of shipping a page that quietly los
 
 A complete working sample lives at `examples/example-spec.json`.
 
-> **Name collision note**: `examples/example-spec.html` is an example *artifact* whose **shape** is "spec" (a specification document rendered as HTML, regenerated deterministically from `examples/specs/example-spec.spec.json` by this builder). It is **not** a JSON build spec and has nothing to do with the input format described here. The build-input sample is `examples/example-spec.json` - same stem, different role.
+> **Name collision note**: `examples/specs/example-spec.spec.json` builds an example *artifact* whose **shape** is "spec" (a specification document rendered as HTML). The minimal sample of the input format described here is `examples/example-spec.json` - same stem, different role.
 
 ---
 

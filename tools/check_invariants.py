@@ -55,6 +55,9 @@ MULTI_LLM_SKILLS = (
 # NOT here: debate's mock payload carries an extra context_digest field its schema requires.
 SHARED_MODULES = ("models.py", "context_relay.py")
 
+# Everything in SKILL.md is read on every run of the skill; references are read when needed.
+SKILL_MD_MAX_BYTES = 16 * 1024
+
 # Directories never worth walking.
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".tmp", ".worktrees",
              ".pytest_cache", ".ruff_cache", "node_modules", ".idea", ".vscode"}
@@ -364,6 +367,21 @@ def check_no_machine_specific_refs(paths: list[Path] | None = None) -> list[str]
     return failures
 
 
+def check_skill_md_size(paths: list[Path] | None = None) -> list[str]:
+    """SKILL.md enters the agent's context whole, every time the skill runs."""
+    if paths is None:
+        paths = sorted((REPO / "skills").glob("*/SKILL.md"))
+    failures = []
+    for path in [p for p in paths if p.name == "SKILL.md" and p.is_file()]:
+        size = path.stat().st_size
+        if size > SKILL_MD_MAX_BYTES:
+            failures.append(
+                f"{rel(path)} is {size:,} bytes, over the {SKILL_MD_MAX_BYTES:,} limit. Move detail "
+                f"into its references folder and say in SKILL.md when to read it."
+            )
+    return failures
+
+
 def check_python_compiles(paths: list[Path] | None = None) -> list[str]:
     """Syntax-check every skill module. In memory — py_compile writing .pyc files made this
     the slowest check by far, and no caller wants the bytecode."""
@@ -387,7 +405,7 @@ def check_python_compiles(paths: list[Path] | None = None) -> list[str]:
 # Which checks an edited path can break. Used by --hook to stay cheap.
 def relevant_checks(changed: str | None) -> list[str]:
     if changed is None:
-        return ["shared", "legacy", "templates", "fixtures", "portability", "compile"]
+        return ["shared", "legacy", "templates", "fixtures", "portability", "size", "compile"]
     changed = changed.replace("\\", "/")
     if not changed.startswith("skills/") and "/skills/" not in changed:
         if changed.endswith(("README.md", "README.ja.md", "README.ko.md", "README.zh.md")):
@@ -400,6 +418,8 @@ def relevant_checks(changed: str | None) -> list[str]:
         names += ["compile", "legacy", "portability"]
         if changed.endswith("/models.py"):
             names.append("fixtures")
+    if changed.endswith("/SKILL.md"):
+        names.append("size")
     if changed.endswith((".md", ".example", ".yaml", ".yml", ".json", ".txt")):
         names += ["legacy", "templates", "portability"]
     elif changed.endswith((".mjs", ".js", ".css", ".html", ".sh", ".ps1", ".cmd", ".toml")):
@@ -461,6 +481,7 @@ def main() -> int:
                 "templates": lambda: check_templates_match_defaults(policy, scope),
                 "fixtures": lambda: check_policy_fixtures(policy),
                 "portability": lambda: check_no_machine_specific_refs(scope),
+                "size": lambda: check_skill_md_size(scope),
             }
             for name in wanted:
                 if name in runners:

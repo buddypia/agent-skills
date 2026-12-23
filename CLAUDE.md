@@ -45,7 +45,7 @@ hook runs the relevant subset automatically after each edit; set
 
 | Path | What it is |
 |---|---|
-| `skills/<skill>/SKILL.md` | Agent-facing trigger + procedure. Keep it lean; detail goes in `references/` |
+| `skills/<skill>/SKILL.md` | Agent-facing trigger + procedure. Keep it lean; detail goes in `references/`. `tools/check_invariants.py` refuses more than 16 KB |
 | `skills/<skill>/README.md` | Human-facing docs (setup, env vars, troubleshooting) |
 | `skills/multi-llm-*/scripts/` | Python entry point (`main.py`) + `workflow/` package |
 | `skills/multi-llm-*/scripts/.venv/` | Per-skill venv created by `run.sh`. Never read or edit |

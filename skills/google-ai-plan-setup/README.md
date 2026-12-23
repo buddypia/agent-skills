@@ -76,6 +76,7 @@ Or copy `skills/google-ai-plan-setup/` directly into your agent's skills directo
 
 ## Bundled references
 
+- [`references/workflow.md`](./references/workflow.md) — The step-by-step procedure of phases 1 to 5.
 - [`references/environment-setup.md`](./references/environment-setup.md) — Prerequisites, runtime dependencies, copy-paste Playwright MCP / Chrome DevTools MCP setup (macOS / Linux / Windows), and zero-dependency fallback behavior.
 - [`references/benefit-catalog.md`](./references/benefit-catalog.md) — Tier matrix (Ultra 20x / 5x / Pro), separate vs. shared quotas, credit rollover/expiry table, retired tools, and US / JP / KR regional caveats.
 - [`references/billing-safeguards.md`](./references/billing-safeguards.md) — Detailed runbook for Developer Program credits, Prepay minimum deposit, Auto-Reload OFF, Spend Cap calibration, Paid Tier privacy terms, and troubleshooting.

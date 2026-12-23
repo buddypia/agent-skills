@@ -127,12 +127,13 @@ html-artifacts/
 │   └── specs/                     ← app-flow / code-review / dashboard / decision / diagram / editor / form
 │                                     gallery / interactive-dashboard / interactive-graph / report / spec
 │       # ビルド済み HTML はリポジトリの demos/html-artifacts/ にあり、スキルのインストールには含まれない
-├── reference/                     ← 詳細ドキュメント（00〜10）
+├── reference/                     ← 詳細ドキュメント（00〜11）
 │   ├── 00-target-surface.md          01-overview-and-flow.md
 │   ├── 02-decision-criteria.md       03-themes-and-palettes.md
 │   ├── 04-module-catalog.md          05-components-interactions.md
 │   └── 06-usage-guide.md             07-build-spec.md             08-project-scan.md
 │       09-framework-scan-playbooks.md 10-composition-standards.md
+│       11-skill-details.md（SKILL.md から分けた詳細。必要な節だけ読む）
 └── tools/
     ├── build.mjs                  ← JSON spec からの決定的ビルド（先に spec チェックを実行し、要求台帳を表示）
     ├── render-check.mjs           ← ブラウザ検査: 1280/390px で横はみ出し・リンク切れ・小さすぎる文字・孤立行など＋スクリーンショット

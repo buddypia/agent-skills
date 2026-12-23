@@ -121,22 +121,12 @@ html-artifacts/
 │   ├── INDEX.md                   ← 超小型の要約索引（約9KB・1行/モジュール、まず読む層）
 │   └── COMPONENTS.md              ← フル散文索引（components.json から自動生成）
 │       # 検索: node tools/index.mjs --find "<keywords>" → --details <id>
-├── examples/                      ← shape 別の自己完結サンプル（specs/ の spec から再生成可能な成果物）
-│   ├── example-app-flow.html         example-code-review.html
-│   ├── example-dashboard.html        example-decision.html
-│   ├── example-diagram.html          example-editor.html
-│   ├── example-interactive-dashboard.html
-│   ├── example-interactive-graph.html
-│   ├── example-form.html             example-report.html           example-spec.html
-│   ├── example-spec.json          ← build spec（JSON 入力）の最小サンプル。reference/07 から参照
-│   └── specs/                     ← 上記の各 .html に 1 対 1 対応するビルド入力（spec JSON。example-demo-gallery のみ spec は examples/ 直下）
-│       ├── example-app-flow.spec.json        example-code-review.spec.json
-│       ├── example-dashboard.spec.json       example-decision.spec.json
-│       ├── example-diagram.spec.json         example-editor.spec.json
-│       ├── example-form.spec.json           example-gallery.spec.json
-│       ├── example-interactive-dashboard.spec.json
-│       ├── example-interactive-graph.spec.json
-│       └── example-report.spec.json          example-spec.spec.json
+├── examples/                      ← shape 別のサンプル spec（ビルド入力の JSON のみ）
+│   ├── example-spec.json          ← build spec の最小サンプル。reference/07 から参照
+│   ├── example-demo-gallery.spec.json
+│   └── specs/                     ← app-flow / code-review / dashboard / decision / diagram / editor / form
+│                                     gallery / interactive-dashboard / interactive-graph / report / spec
+│       # ビルド済み HTML はリポジトリの demos/html-artifacts/ にあり、スキルのインストールには含まれない
 ├── reference/                     ← 詳細ドキュメント（00〜10）
 │   ├── 00-target-surface.md          01-overview-and-flow.md
 │   ├── 02-decision-criteria.md       03-themes-and-palettes.md
@@ -217,10 +207,10 @@ spec の書き方 → [`reference/07-build-spec.md`](./reference/07-build-spec.m
 
 ## 保守メモ
 
-- **デモの共通CSS/JSと生成済みHTMLを同期する**: `node tools/refresh-examples.mjs`。`index.html`、旧版ギャラリー、spec付きサンプルを更新する。`--check` は変更せずに同期ずれを検出する。
+- **デモの共通CSS/JSと生成済みHTMLを同期する**: `node tools/refresh-examples.mjs`。`index.html` と、リポジトリの `demos/html-artifacts/`（旧版ギャラリー、spec付きサンプル）を更新する。`--check` は変更せずに同期ずれを検出する。
 - **件数・一覧はオーナー文書にのみ詳細を記載する方針**（テーマ → reference/03、モジュール → reference/04、インタラクション → reference/05）。README を含む他の文書は参照に留め、数字を複製しない。
 - **モジュール索引は `index/components.json`（手書きの正）→ `node tools/index.mjs` で `index/INDEX.md`＋`index/COMPONENTS.md` を自動生成**。AI は通読せず `--find "<keywords>"`（tag/keyword/intent(EN/KO/JA)/useWhen でランク付け）→ `--details <id>` で選んだ分だけ精読する。モジュール追加・変更時は (1) `templates/modules/<id>.html` と `tools/build.mjs` の `R.<section>` を追加、(2) `index/components.json` にエントリ追加、(3) `node tools/index.mjs`（または `--check`）で「全モジュールに索引エントリがあり、各エントリの section が実在するレンダラに対応する」ことを検証＋ 索引再生成、の順で行う。
-- **`examples/` の各 .html は `examples/specs/*.spec.json` から決定的に再生成できる**: `node tools/build.mjs examples/specs/<name>.spec.json examples/<name>.html` を実行し、`node tools/validate.mjs examples/<name>.html` で契約検証する。サンプルを変更するときは `.html` を直接編集せず、spec 側を更新して再ビルドすること。
+- **`demos/html-artifacts/` の各 .html（旧版ギャラリー v3〜v6 を除く）は `examples/` の spec から決定的に再生成できる**: `node tools/refresh-examples.mjs` でまとめて更新し、`node tools/validate.mjs ../../demos/html-artifacts/<name>.html` で契約検証する。サンプルを変更するときは `.html` を直接編集せず、spec 側を更新して再ビルドすること。インストール済みのスキルで 1 つだけ見たいときは `node tools/build.mjs examples/specs/<name>.spec.json <out.html>`。
 
 ### 変更時の検証
 
